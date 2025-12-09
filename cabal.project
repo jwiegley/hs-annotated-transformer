@@ -1,0 +1,13 @@
+packages: .
+
+-- Hasktorch requires special handling
+-- See: https://github.com/hasktorch/hasktorch#installation
+--
+-- You may need to set these environment variables:
+--   LIBTORCH=/path/to/libtorch
+--   DYLD_LIBRARY_PATH=$LIBTORCH/lib (macOS)
+--   LD_LIBRARY_PATH=$LIBTORCH/lib (Linux)
+
+-- For development, enable all warnings as errors
+-- package annotated-transformer
+--   ghc-options: -Werror

@@ -1,0 +1,123 @@
+cabal-version:      3.0
+name:               annotated-transformer
+version:            0.1.0.0
+synopsis:           The Annotated Transformer in Haskell
+description:        A line-by-line Haskell implementation of "Attention is All You Need"
+                    (Vaswani et al., 2017), ported from the Harvard NLP Python version.
+                    .
+                    Supports two tensor backends:
+                    .
+                    * @hmatrix@ (default): CPU-only, uses BLAS/LAPACK
+                    * @hasktorch@: GPU support via libtorch (requires -f hasktorch)
+license:            MIT
+license-file:       LICENSE
+author:             Annotated Transformer Contributors
+maintainer:
+category:           Machine Learning
+build-type:         Simple
+extra-doc-files:    README.md, CLAUDE.md
+
+flag hasktorch
+    description: Use Hasktorch backend (GPU support) instead of hmatrix
+    default:     False
+    manual:      True
+
+common warnings
+    ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates
+                 -Wincomplete-uni-patterns -Wmissing-export-lists
+                 -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
+
+common extensions
+    default-language: GHC2021
+    default-extensions:
+        BangPatterns
+        CPP
+        DataKinds
+        DeriveAnyClass
+        DeriveGeneric
+        DerivingStrategies
+        FlexibleContexts
+        FlexibleInstances
+        GADTs
+        GeneralizedNewtypeDeriving
+        KindSignatures
+        LambdaCase
+        MultiParamTypeClasses
+        OverloadedStrings
+        RankNTypes
+        ScopedTypeVariables
+        StrictData
+        TypeApplications
+        TypeFamilies
+        TypeOperators
+
+library
+    import:           warnings, extensions
+    exposed-modules:
+        Transformer
+        Transformer.Types
+        Transformer.Tensor
+        Transformer.Tensor.Class
+        Transformer.Attention
+        Transformer.Layers.Embedding
+        Transformer.Layers.Positional
+        Transformer.Layers.LayerNorm
+        Transformer.Layers.FeedForward
+        Transformer.Layers.Encoder
+        Transformer.Layers.Decoder
+        Transformer.Model
+        Transformer.Training.Batch
+        Transformer.Training.Loss
+        Transformer.Training.Optimizer
+        Transformer.Training.Loop
+        Transformer.Inference
+
+    -- Common dependencies for both backends
+    build-depends:
+        base >= 4.14 && < 5,
+        vector >= 0.12,
+        mtl >= 2.2,
+        transformers >= 0.5,
+        random >= 1.2,
+        text >= 1.2,
+        bytestring >= 0.10,
+        containers >= 0.6,
+        deepseq >= 1.4,
+        primitive >= 0.7
+
+    -- Backend-specific dependencies and modules
+    if flag(hasktorch)
+        exposed-modules:
+            Transformer.Tensor.Hasktorch
+            Transformer.Training.Hasktorch
+        build-depends:
+            hasktorch >= 0.2,
+            libtorch-ffi
+        cpp-options: -DHASKTORCH
+    else
+        exposed-modules:
+            Transformer.Tensor.HMatrix
+        build-depends:
+            hmatrix >= 0.20
+
+    hs-source-dirs:   src
+
+executable annotated-transformer
+    import:           warnings, extensions
+    main-is:          Main.hs
+    build-depends:
+        base >= 4.14 && < 5,
+        annotated-transformer,
+        text >= 1.2
+    hs-source-dirs:   app
+
+test-suite annotated-transformer-test
+    import:           warnings, extensions
+    type:             exitcode-stdio-1.0
+    hs-source-dirs:   test
+    main-is:          Spec.hs
+    build-depends:
+        base >= 4.14 && < 5,
+        annotated-transformer,
+        hspec >= 2.7,
+        QuickCheck >= 2.14
